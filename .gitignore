@@ -1,0 +1,13 @@
+dist/
+node_modules/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.zip
+*.tgz
+*.sha256
+.DS_Store
+tmp/

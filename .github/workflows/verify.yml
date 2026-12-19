@@ -1,0 +1,22 @@
+name: Verify packages
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - name: Test compiler and isolated Skill
+        run: npm test
+      - name: Confirm Skill mirrors the CLI
+        run: |
+          npm run build:skill
+          git diff --exit-code -- skills/tujie-math
+      - name: Package command-line tool
+        run: npm pack --pack-destination dist

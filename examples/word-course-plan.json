@@ -1,0 +1,15 @@
+{
+  "title": "数量关系示例课",
+  "mode": "teach",
+  "questions": [
+    {
+      "page": 1,
+      "number": 1,
+      "kind": "saw",
+      "text": "一根木头锯成7段，每锯一次要2分钟，一共需要多少分钟？",
+      "values": [7, 2],
+      "variant": [9, 3],
+      "answer": 12
+    }
+  ]
+}
