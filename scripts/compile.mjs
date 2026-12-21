@@ -21,24 +21,26 @@ function words(value, what, limit = 40, empty = false) {
   return value.trim()
 }
 function number(value, what) {
-  requireThat(Number.isFinite(value) && value >= 0 && value <= 100000000 && Number(value.toFixed(2)) === value,
-    what + ' 需为 0 到 1 亿之间的数字，最多两位小数')
+  requireThat(Number.isFinite(value) && value >= 0 && value <= 100000000 && Number(value.toFixed(6)) === value,
+    what + ' 需为 0 到 1 亿之间的数字，最多六位小数')
   return value
 }
 const symbols = { '+': '＋', '-': '−', '*': '×', '/': '÷' }
 function evaluate(a, op, b) {
-  // Work in hundredths so e.g. 0.3 - 0.1 stays exact. Never round a division.
-  const left = BigInt(Math.round(a * 100)), right = BigInt(Math.round(b * 100))
+  // Work in millionths so finite elementary-school decimals stay exact.
+  // Never round a division or silently accept a repeating decimal.
+  const scale = 1000000n
+  const left = BigInt(Math.round(a * Number(scale))), right = BigInt(Math.round(b * Number(scale)))
   let n, d = 1n
   switch (op) {
     case '+': n = left + right; break
     case '-': n = left - right; break
-    case '*': n = left * right; d = 100n; break
-    case '/': n = left * 100n; d = right; break
+    case '*': n = left * right; d = scale; break
+    case '/': n = left * scale; d = right; break
     default: throw Error('运算符只支持 + - * /')
   }
-  requireThat(d !== 0n && n % d === 0n, '除数为零，或计算结果无法用两位小数精确表示')
-  return number(Number(n / d) / 100, '运算结果')
+  requireThat(d !== 0n && n % d === 0n, '除数为零，或计算结果无法用六位小数精确表示')
+  return number(Number(n / d) / Number(scale), '运算结果')
 }
 function quantity(input, env) {
   if (typeof input === 'number') return number(input, '数量')
@@ -54,7 +56,7 @@ function solve(given, calc, expected, unit, tag) {
     env.set(name, number(value, name))
   }
   const used = new Set()
-  for (const row of array(calc, 1, 3, 'calc')) {
+  for (const row of array(calc, 1, 4, 'calc')) {
     const [key, a, op, b, reason, suffix] = array(row, 6, 6, 'calc 每步')
     const name = words(key, '结果名', 10)
     requireThat(!env.has(name) && name !== '$rule', '结果名不能与先前的量重复')
