@@ -27,12 +27,18 @@ test('standalone Skill ZIP installs and compiles without the source repository',
     const skill = join(installed, 'tujie-math')
     assert.match(await readFile(join(skill, 'LICENSE'), 'utf8'), /^MIT License/)
     assert.match(await readFile(join(skill, 'THIRD_PARTY_NOTICES.md'), 'utf8'), /SIL OPEN FONT LICENSE/)
+    assert.deepEqual(JSON.parse(await readFile(join(skill, 'references/eight-fraction-worksheet-plan.json'), 'utf8')),
+      JSON.parse(await readFile(join(root, 'examples/eight-fraction-worksheet-plan.json'), 'utf8')))
     const output = join(folder, 'installed.html')
     const report = JSON.parse(run(process.execPath, [join(skill, 'scripts/lesson.mjs'), '--input', join(root, 'examples/fraction-course-plan.json'), '--out', output]))
     assert.equal(report.ready, 1)
     const html = await readFile(output, 'utf8')
     assert.match(html, /异分母减法与分数除法/)
     assert.match(html, /"readonly":true/)
+    const eightReport = JSON.parse(run(process.execPath,
+      [join(skill, 'scripts/lesson.mjs'), '--input', join(skill, 'references/eight-fraction-worksheet-plan.json'), '--check']))
+    assert.equal(eightReport.ready, 8)
+    assert.deepEqual(eightReport.counts, { review: 0, teach: 8 })
   } finally {
     await rm(folder, { recursive: true, force: true })
   }

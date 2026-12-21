@@ -10,6 +10,7 @@ import { compile } from '../scripts/compile.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const fractionPlan = JSON.parse(await readFile(new URL('../examples/fraction-course-plan.json', import.meta.url)))
+const eightFractionPlan = JSON.parse(await readFile(new URL('../examples/eight-fraction-worksheet-plan.json', import.meta.url)))
 const wordPlan = JSON.parse(await readFile(new URL('../examples/word-course-plan.json', import.meta.url)))
 
 test('public plans compile to a teaching course, including exact fraction work', () => {
@@ -22,6 +23,35 @@ test('public plans compile to a teaching course, including exact fraction work',
   const words = compile(wordPlan)
   assert.equal(words.report.ready, 1)
   assert.equal(words.report.items[0].answer, 12)
+})
+
+test('all eight printed fraction questions compile into six distinct offline courses', async () => {
+  const { report, data } = compileFractions(eightFractionPlan)
+  assert.equal(report.ready, 8)
+  assert.deepEqual(report.counts, { review: 0, teach: 8 })
+  assert.deepEqual(report.items.map(item => item.result),
+    ['13/20', '3/4', '7/20', '2/9', '1', '5/3', '11', '24/5'])
+  assert.equal(data.modules.length, 6)
+  assert.ok(data.questions.every(question => question.lesson.steps.length === 6 &&
+    question.lesson.course.steps.length === 6 &&
+    question.lesson.course.exercises.length === 2))
+
+  const folder = await mkdtemp(join(tmpdir(), 'tujie-eight-fractions-'))
+  try {
+    const output = join(folder, 'eight-lessons.html')
+    const result = spawnSync(process.execPath,
+      [join(root, 'scripts/lesson.mjs'), '--input', join(root, 'examples/eight-fraction-worksheet-plan.json'), '--out', output],
+      { encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+    const html = await readFile(output, 'utf8')
+    const embedded = JSON.parse(html.match(/id="lesson-data">([^<]*)<\/script>/)[1])
+    assert.equal(embedded.questions.length, 8)
+    assert.equal(embedded.modules.length, 6)
+    assert.equal(embedded.readonly, true)
+    assert.equal(JSON.stringify(embedded).includes('studentAnswer'), false)
+  } finally {
+    await rm(folder, { recursive: true, force: true })
+  }
 })
 
 test('uploaded answers and grading modes cannot enter course data', () => {

@@ -29,6 +29,7 @@ SKILL_FILES = (
     "agents/openai.yaml",
     "references/fractions.md",
     "references/plan-format.md",
+    "references/eight-fraction-worksheet-plan.json",
 )
 LEGAL_FILES = ("LICENSE", "THIRD_PARTY_NOTICES.md")
 FILES = SKILL_FILES + RUNTIME_FILES + LEGAL_FILES
@@ -42,6 +43,10 @@ def sync_skill() -> None:
             raise ValueError(f"Missing or unsafe tool file: {name}")
         target.parent.mkdir(parents=True, exist_ok=True)
         copyfile(source, target)
+    sample = ROOT / "examples" / "eight-fraction-worksheet-plan.json"
+    if not sample.is_file() or sample.is_symlink():
+        raise ValueError("Missing or unsafe eight-question sample")
+    copyfile(sample, SKILL / "references" / sample.name)
 
 
 def package(output_dir: Path) -> dict[str, object]:

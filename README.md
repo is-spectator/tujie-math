@@ -20,6 +20,8 @@ tujie-math --input examples/fraction-course-plan.json --check
 tujie-math --input examples/fraction-course-plan.json --out lesson.html
 ```
 
+`examples/eight-fraction-worksheet-plan.json` 是一份仅含印刷算式的八题计划，按六种运算结构编成课程；Skill ZIP 的 `references/` 也带有这份样例。可运行 `tujie-math --input examples/eight-fraction-worksheet-plan.json --check` 核对八题，再用 `--out eight-lessons.html` 导出并离线打开。
+
 也可以从 [Releases](https://github.com/is-spectator/tujie-math/releases) 下载 `tujie-math-1.1.0.tgz`，用 `npm install -g ./tujie-math-1.1.0.tgz` 安装，然后用自己的教学计划 JSON 调用命令。源码仓库内还可直接运行 `node scripts/lesson.mjs`。`--input -` 从标准输入读取 JSON。`--check` 返回 JSON 校验报告；`--out` 生成新的 `.html` 文件，工具不会覆盖已有课件。报告有待核对题时退出码为 2，此时导出的 HTML 可能只包含已核对的部分题目。
 
 命令行工具接收**教学计划 JSON**，不会直接识别图片或 PDF。[分数计划格式](skills/tujie-math/references/fractions.md)和[数量关系计划格式](skills/tujie-math/references/plan-format.md)列出了字段和示例。
@@ -43,6 +45,7 @@ unzip tujie-math-skill.zip -d "${CODEX_HOME:-$HOME/.codex}/skills"
 - 上传试卷只用作教学资料：提取印刷题干和必要图表，不读取或批改学生在原卷上的作答，也不给成绩或错题诊断。
 - 课程内新做的练习可以即时反馈。它们与上传试卷的作答分开。
 - 分数课按运算结构分课，每课包含同类例题、六帧动画、两道练习和原题讲解；数量关系题包含分步图解与练习。
+- 当前编译器支持分数四则与括号算式，以及八种内置数量关系。其他有唯一非负数值答案、至多三步四则运算且可用条形、部分或点图表达的题目，可由 Agent 编写 `kind: "plan"`；数值最多两位小数，除法必须精确。商和余数等复合答案、依赖尚未读清的图表、复杂几何与开放题超出当前格式时，应列出题号与原因，不能把部分课件说成全卷完成。
 - 导出文件内嵌播放器与课程数据，可断网播放。分享前请检查题干没有姓名、学校或其他身份信息。
 
 ## 从源码构建和验证
