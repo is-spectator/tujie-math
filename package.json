@@ -1,6 +1,6 @@
 {
   "name": "tujie-math",
-  "version": "1.1.0",
+  "version": "1.2.3",
   "description": "Compile reviewed primary math lesson plans into standalone offline HTML courses",
   "type": "module",
   "license": "MIT",
@@ -21,6 +21,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build:skill": "python3 tools/tujie-math/package.py",
+    "build:redskill": "python3 tools/tujie-math/package.py --redskill",
     "pack:tool": "npm pack --pack-destination dist"
   }
 }

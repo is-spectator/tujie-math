@@ -11,3 +11,9 @@ node_modules/
 *.sha256
 .DS_Store
 tmp/
+.env
+*.env
+*.sqlite*
+/server/install.sh
+/server/*.inc
+/server/*.service

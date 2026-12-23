@@ -304,7 +304,9 @@ function compatible(target, candidate) {
     p.skills.every(skill => other.skills.includes(skill))
 }
 
-const say = phrase => phrase.replace(/(\d+)\/(\d+)/g, '$2分之$1')
+const say = phrase => phrase.replace(/[-−－](\d+)(?=\/|[。，]|$)/g, (match, n, index, text) =>
+  index && /[\d)]/.test(text[index-1]) ? '减' + n : '负' + n)
+  .replace(/(\d+)\/(\d+)/g, '$2分之$1')
   .replaceAll('(', '，括号里，').replaceAll(')', '，括号结束，')
 const finish = phrase => /[。！？]$/.test(phrase) ? phrase : phrase + '。'
 
@@ -316,7 +318,7 @@ function scenes(math, lines, objective) {
     ? '先看括号里，先乘除，后加减。同一级运算从左到右。'
     : n > 1 ? '先乘除，后加减。同一级运算从左到右。'
       : '先找准分子、分母和运算符号。'
-  const stages = [objective, order], equations = ['', '']
+  const stages = [objective, order], equations = ['', ''], results = ['', '']
   for (let j = 0; j < 3; j++) {
     const first = n <= 3 ? j : Math.ceil((j * n) / 3)
     const end = n <= 3 ? j + 1 : Math.ceil(((j + 1) * n) / 3)
@@ -329,22 +331,20 @@ function scenes(math, lines, objective) {
     const detail = eq.length <= 67 ? eq : group.map(step => step.after).join('，')
     stages.push(note.length <= 95 ? note : '按标出的顺序逐步计算，每次只换掉算完的部分。')
     equations.push(detail.length <= 115 ? detail : group.at(-1).after)
+    results.push(group.at(-1)?.equation.split('＝').at(-1))
   }
   stages.push(math.shortcut
     ? '两项有相同因数，可以用乘法分配律提出来。括号里凑成一，结果是' + math.answer + '。'
     : '这道题的结果是' + math.answer + '。')
   equations.push(math.answer)
   return stages.map((subtitle, index) => {
+    // Let the animation show the whole equality chain. Speak the reasoning
+    // and one intermediate result, leaving the final answer to scene six.
+    const result = results[index]
     const spoken = say(subtitle)
-    let formula = equations[index] && index < 5 ? say(equations[index]) : ''
-    if (index >= 2 && index <= 4 && n > 3) {
-      const first = Math.ceil(((index - 2) * n) / 3)
-      const group = math.steps.slice(first, Math.ceil(((index - 1) * n) / 3))
-      if (group.length > 1 || formula.length > 60)
-        formula = group.map((step, i) => (i ? '再得到' : '得到') + say(step.equation.split('＝').at(-1))).join('，')
-    }
-    return { subtitle, math: equations[index],
-      voice: formula && spoken.length + formula.length < 178 ? spoken + formula + '。' : spoken }
+    const voice = result && index < Math.min(n + 1, 4) && !spoken.endsWith(say(result) + '。')
+      ? spoken.replace(/。$/, '，') + '得到' + say(result) + '。' : spoken
+    return { subtitle, math: equations[index], voice }
   })
 }
 

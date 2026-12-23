@@ -88,7 +88,7 @@ test('all eight printed fraction questions compile into six distinct offline cou
   try {
     const output = join(folder, 'eight-lessons.html')
     const result = spawnSync(process.execPath,
-      [join(root, 'scripts/lesson.mjs'), '--input', join(root, 'examples/eight-fraction-worksheet-plan.json'), '--out', output],
+      [join(root, 'scripts/lesson.mjs'), '--input', join(root, 'examples/eight-fraction-worksheet-plan.json'), '--out', output, '--local-only'],
       { encoding: 'utf8' })
     assert.equal(result.status, 0, result.stdout + result.stderr)
     const html = await readFile(output, 'utf8')
@@ -112,7 +112,7 @@ test('CLI exports a standalone course with embedded license and no student respo
   const folder = await mkdtemp(join(tmpdir(), 'tujie-release-'))
   try {
     const output = join(folder, 'lesson.html')
-    const result = spawnSync(process.execPath, [join(root, 'scripts/lesson.mjs'), '--input', join(root, 'examples/fraction-course-plan.json'), '--out', output], { encoding: 'utf8' })
+    const result = spawnSync(process.execPath, [join(root, 'scripts/lesson.mjs'), '--input', join(root, 'examples/fraction-course-plan.json'), '--out', output, '--local-only'], { encoding: 'utf8' })
     assert.equal(result.status, 0, result.stdout + result.stderr)
     assert.equal(JSON.parse(result.stdout).ready, 1)
     const html = await readFile(output, 'utf8')

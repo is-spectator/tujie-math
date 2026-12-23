@@ -1,4 +1,4 @@
 interface:
   display_name: "图解数学"
-  short_description: "把上传的小学数学试卷制作成离线图解课程，不批改原卷作答"
-  default_prompt: "用 $tujie-math 把我上传的试卷做成离线图解课程。"
+  short_description: "把小学数学试卷制作成内嵌百炼配音的离线图解课程，不批改原卷作答"
+  default_prompt: "用 $tujie-math 把我上传的试卷做成内嵌百炼配音的离线图解课程。"

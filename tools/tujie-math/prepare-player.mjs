@@ -3,6 +3,7 @@
 // Extract a data-free template from math-studio's public ../图解数学.html.
 import { readFileSync as read, writeFileSync as write } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { installEmbeddedAudio } from './embedded-audio.mjs'
 import { resolve, join } from 'node:path'
 import { strict as assert } from 'node:assert'
 
@@ -38,6 +39,20 @@ once(/<script>window.MATH_FILES=([^<]+)<\/script>/g, (_, json) => {
 })
 const unexpected = html.match(/亲子体验卷|data:audio\/[^,]+,[A-Za-z0-9+/]{12}|data:application\/pdf;base64,|bankId|[A-Z][A-Z0-9_]*_API_KEY|sourceMappingURL|\/Users\//)
 if (unexpected) throw Error('Unexpected player data at ' + unexpected.index + ': ' + unexpected[0].slice(0,50))
+// Use the real embedded WAV length, including a natural pause before the
+// next scene. A six-second cap forced long spoken explanations to race.
+once(/k\.fit=typeof E\.key=="number"\?Math\.max\(1,u\.duration\/5\.95\):1/g,
+  () => 'k.fit=typeof E.key=="number"&&!Rr(x)?Math.max(1,u.duration/5.95):1')
+once(/Math\.min\(6,Math\.max\(3\.65,u\[v\]\+\(v===4\?1\.1:\.85\)\)\)/g,
+  () => 'Math.max(3.65,u[v]+(v===4?1.1:.85))')
+// Opening a file isn't a playback gesture. Wait for Play on first load
+// instead of treating an autoplay denial as a broken recording.
+once(/start:h&&r===null,setExample:o/g,
+  () => 'start:h&&r===null&&!!navigator.userActivation?.hasBeenActive,setExample:o')
+// An embedded recording that fails to play should show subtitles instead
+// of unexpectedly switching to the device voice.
+once(/const R=ib\(E\.line,o\)/g, () => 'const R=Rr(x)?null:ib(E.line,o)')
+html = installEmbeddedAudio(html)
 const hashes = [...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)]
   .map(m => "'sha256-" + createHash('sha256').update(m[1]).digest('base64') + "'")
 assert.equal(hashes.length, 2)
